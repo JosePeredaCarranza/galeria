@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Obras del Reina Sofía en 3D</title>
+<meta name="claude:search" content="Galería virtual en 3D que se recorre a pie en primera persona, con obras reales de la colección del Museo Reina Sofía de Madrid colgadas a tamaño real: Juan Gris, María Blanchard, Barradas, Sert, Solana, Zuloaga, Casas, Delaunay y Kandinsky. Claustro, jardín y siete salas, fichas con datos oficiales y recorrido guiado. También: museo virtual, paseo virtual.">
+<meta name="description" content="Recorre a pie, en 3D, 65 obras reales de la colección del Museo Reina Sofía colgadas a su tamaño verdadero.">
+<link rel="canonical" href="https://galeria.poqata.com/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c0141d'/%3E%3Cpath d='M9 25V15a7 7 0 0 1 14 0v10' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f7f6f3;--ink:#161617;--soft:#5f5d5a;--line:#16161726;--acc:#c0141d;--on:#fff;--hov:#e4e1db}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#19191b;--ink:#f4f2ee;--soft:#b3afa8;--line:#f4f2ee2e;--acc:#e0323a;--on:#fff;--hov:#323234}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#19191b;--ink:#f4f2ee;--soft:#b3afa8;--line:#f4f2ee2e;--acc:#e0323a;--on:#fff;--hov:#323234}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#d9d5cd;color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:6px;padding:0 16px;background:var(--bg);cursor:pointer;touch-action:manipulation}
+button.p{background:var(--acc);color:var(--on);font-weight:700}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#v{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#v:focus-visible{outline:2px solid #16161740;outline-offset:-2px}
+#v.m{cursor:grabbing}#v.o{cursor:pointer}
+@media(hover:hover){button:hover{background:var(--hov)}button.p:hover{background:var(--ink);color:var(--bg)}}
+h1,h2,h3,p{margin:0}
+#top{position:fixed;inset:16px 16px auto;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+#top>*{pointer-events:auto}
+#sala{background:var(--bg);border-radius:6px;padding:9px 16px;font-weight:700}
+#panel,#ficha{position:fixed;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+#panel{inset:0 0 0 auto;width:min(380px,100%);z-index:3;box-shadow:-10px 0 50px #0004}
+[hidden]{display:none!important}
+#panel header{display:flex;justify-content:space-between;align-items:center;padding:16px 12px 8px 20px}
+#panel h2{font-size:26px;line-height:1.05}
+#panel label{padding:0 20px 12px;color:var(--soft);font-size:14px}
+#panel input{width:100%;height:44px;margin-top:4px;border:1px solid var(--soft);border-radius:6px;background:transparent;padding:0 12px;font-size:16px;color:var(--ink)}
+#lista{overflow:auto;padding:0 8px 24px;overscroll-behavior:contain}
+#lista h3{display:flex;align-items:center;gap:10px;font-size:18px;margin:14px 0 2px;padding:0 4px 0 12px}
+#lista h3 i{width:18px;flex:none;font-style:normal;color:var(--acc)}
+#lista h3 span{flex:1}
+#lista h3 button{font-weight:500;padding:0 10px;color:var(--acc);background:none}
+#lista .ob{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:start;background:none;padding:0 12px 0 40px}
+#lista .ob small{color:var(--soft);font-size:13px}#lista .ob{padding-block:7px;line-height:1.3}#lista .ob span small{display:block}
+#lista .ob:hover,#lista h3 button:hover{background:var(--hov)}
+#ficha{left:16px;bottom:84px;width:340px;max-height:calc(100% - 160px);border-radius:8px;overflow:auto;overscroll-behavior:contain;padding:20px}
+#ficha>*+*{margin-top:12px}
+#fA{font-size:15px;font-weight:700;padding-right:36px}
+#ficha h2{font-size:29px;line-height:1.08;text-wrap:balance;margin-top:2px;padding-right:12px}
+#ficha #fO{margin-top:4px;color:var(--soft);font-style:italic}
+#fC{margin-bottom:0;font-size:14px;line-height:1.4;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;border-top:1px solid var(--line);padding-top:12px}
+#fC dt{color:var(--soft)}#fC dd{margin:0}
+#ficha .enl{display:flex;flex-wrap:wrap;gap:0 16px;font-size:14px}#ficha a{color:inherit;display:inline-flex;align-items:center;min-height:32px}
+#cerca{width:100%}
+#ficha .x{position:absolute;top:8px;right:8px;width:44px;padding:0;font-size:22px;margin:0;background:none}
+#pie{position:fixed;inset:auto 16px 16px;display:flex;justify-content:center;gap:8px;align-items:center;pointer-events:none}
+#pie button{pointer-events:auto}
+#pista{position:fixed;left:50%;bottom:76px;translate:-50%;background:var(--ink);color:var(--bg);border-radius:6px;padding:8px 14px;font-size:15px;text-align:center;width:max-content;max-width:calc(100% - 32px);pointer-events:none}
+#rotulo{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:4px;padding:4px 10px;font-size:14px;translate:-50% -150%;white-space:nowrap}
+#ini{position:fixed;left:0;bottom:0;padding:32px clamp(20px,5vw,64px) 40px;background:var(--bg);width:min(520px,100%);display:grid;gap:14px;border-radius:0 12px 0 0;z-index:2}
+#ini h1{font-size:clamp(38px,7vw,52px);line-height:1.0;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+#ini div{display:flex;flex-wrap:wrap;gap:8px}
+#ini div button:not(.p){box-shadow:inset 0 0 0 1px var(--soft)}
+#ini small{font-size:14px;color:var(--soft)}
+dialog{border:0;padding:0;background:#141415;color:#f4f2ee;width:96vw;height:96dvh;max-width:none;max-height:none;border-radius:8px;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#0c0c0de6}
+#dC{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;touch-action:none;cursor:grab}
+#dC:active{cursor:grabbing}
+#dC img{max-width:100%;max-height:100%;min-height:0;display:block;user-select:none;-webkit-user-drag:none}
+#dC:has(img){grid-template:100%/100%}
+dialog form{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px}
+dialog strong{flex:1;font-weight:500;line-height:1.25}
+dialog button{background:#f4f2ee;color:#161617}#zMenos,#zMas{width:44px;padding:0;font-size:22px}
+dialog button:disabled{opacity:.4;cursor:default}
+@media(max-width:640px){
+#ficha{left:8px;right:8px;width:auto;bottom:72px;max-height:38%;padding:16px}#ficha>*+*{margin-top:9px}#ficha h2{font-size:23px}#dT{font-size:14px}
+#pie{inset:auto 8px 12px}#pie button{padding:0 12px}#pista{bottom:70px}#top{inset:10px 10px auto}
+#ini{border-radius:0;padding:22px 20px 26px;gap:10px}}
+</style>
+</head>
+<body>
+<canvas id="v" tabindex="0" aria-label="Galería en 3D. Muévete con las flechas o con W, A, S, D. La lista de obras también permite llegar a cada una."></canvas>
+<div id="top"><div id="sala" role="status">Vestíbulo</div><button id="abrir" aria-expanded="false" aria-controls="panel">Salas y obras</button></div>
+<div id="rotulo" hidden></div>
+<div id="pista" hidden></div>
+<section id="ficha" aria-live="polite" hidden><button class="x" id="cerrarF" aria-label="Cerrar ficha">×</button><p id="fA"></p><h2 id="fT"></h2><p id="fO"></p><p id="fD"></p><button class="p" id="cerca">Ver de cerca</button><dl id="fC"></dl><p class="enl"><a id="fM" target="_blank" rel="noopener">Ficha en el museo</a><a id="fF" target="_blank" rel="noopener">Imagen en Commons</a></p></section>
+<nav id="pie" aria-label="Recorrido" hidden><button id="ant">Anterior</button><button id="guia" class="p">Recorrido guiado</button><button id="sig">Siguiente</button></nav>
+<aside id="panel" aria-label="Salas y obras" hidden><header><h2>Salas y obras</h2><button id="cerrarP">Cerrar</button></header><label for="busca">Buscar una obra<input id="busca" type="search" autocomplete="off"></label><div id="lista"></div></aside>
+<section id="ini"><h1>Obras del Reina Sofía en 3D</h1><p>Recorre a pie un claustro con jardín y siete salas. Las 65 obras son reales, de la colección del museo, y están colgadas a su tamaño verdadero.</p><div><button class="p" id="entrar">Entrar</button><button id="entrarG">Recorrido guiado</button></div><small>Proyecto independiente, sin relación oficial con el museo. El edificio es una recreación. <span id="carga">Preparando las salas…</span></small></section>
+<dialog id="dlg" closedby="any" aria-labelledby="dT"><div id="dC"></div><form method="dialog"><strong id="dT"></strong><button type="button" id="zMenos" aria-label="Alejar">−</button><button type="button" id="zMas" aria-label="Acercar">+</button><button>Cerrar</button></form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="fotos-siglo.js"></script>
+<script src="fotos-gris.js"></script>
+<script src="fotos-blanchard.js"></script>
+<script src="fotos-barradas.js"></script>
+<script src="fotos-sert.js"></script>
+<script src="fotos-solana.js"></script>
+<script src="fotos-color.js"></script>
+<script src="obras.js"></script>
+<script src="galeria.js"></script>
+</body>
+</html>
