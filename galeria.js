@@ -353,7 +353,10 @@
     // pieza para violonchelo grabada en el edificio, desde la radio del museo
     const cello = $('cello'), pintarPieza = () => { const v = !cello.paused; $('bPieza').textContent = v ? 'Detener' : 'Escuchar'; Sonido.bajar(v ? .2 : $('dlg').open ? .5 : 1); verPieza(); };
     const verPieza = () => { $('pieza').hidden = !iniciado || !(salaAct.startsWith('claustro') || !cello.paused) || !!actual; };
-    $('bPieza').onclick = () => { if (cello.paused) cello.play().catch(() => { $('pTexto').textContent = 'No se pudo cargar la pieza. Prueba más tarde.'; }); else cello.pause(); };
+    // De la grabación, que abre con una locución, suena solo el pasaje del violonchelo, en bucle y con fundidos.
+    const PASAJE = [170, 285], fundido = () => { const t = cello.currentTime; if (t < PASAJE[0] - 1 || t >= PASAJE[1]) cello.currentTime = PASAJE[0]; cello.volume = Math.max(0, Math.min(1, (t - PASAJE[0]) / 2.5, (PASAJE[1] - t) / 4)); };
+    setInterval(() => { if (!cello.paused && !cello.seeking) fundido(); }, 60);
+    $('bPieza').onclick = () => { if (cello.paused) { cello.volume = 0; if (cello.readyState) fundido(); cello.play().catch(() => { $('pTexto').textContent = 'No se pudo cargar la pieza. Prueba más tarde.'; }); } else cello.pause(); };
     cello.onplay = cello.onpause = cello.onended = pintarPieza;
     // vista de cerca: la reproducción completa, con acercamiento
     const L = { k: 1, x: 0, y: 0, max: 6 }, dC = $('dC'), dedos = new Map(); let sep = 0, medirFoto = () => { };
