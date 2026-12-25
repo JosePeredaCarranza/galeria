@@ -41,7 +41,7 @@
     catch { return fallo('Este navegador no puede mostrar gráficos 3D. Prueba con otro o activa la aceleración por hardware.'); }
     const esc = new THREE.Scene(); esc.background = new THREE.Color('#cfe6f2');
     const cam = new THREE.PerspectiveCamera(60, 1, .06, 240); cam.rotation.order = 'YXZ';
-    const LUZ = fetch('luz/luz.bin?v=5').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+    const LUZ = fetch('luz/luz.bin?v=7').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
     const mundo = new THREE.Group(), suelos = new THREE.Group(); esc.add(mundo, suelos);
     const cabinas = [], pick = []; let flujo = () => { };
 
@@ -72,9 +72,9 @@
     const rep = (t, a, b) => { const c = t.clone(); c.repeat.set(a, b); c.needsUpdate = true; return c; };
     const lamb = (c, x) => new THREE.MeshBasicMaterial({ color: c, vertexColors: true, dithering: true, ...x }), brillo = c => new THREE.MeshBasicMaterial({ color: c });
     const poner = (geo, mat, x, y, z, padre = mundo) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); padre.add(m); return m; };
-    const caja = (a, b, c, mat, x, y, z, padre) => {
-      const g = new THREE.BoxGeometry(a, b, c);
-      if (mat === mGranito) { const uv = g.attributes.uv, d = [[c, b], [c, b], [a, c], [a, c], [a, b], [a, b]]; for (let i = 0; i < 24; i++) uv.setXY(i, uv.getX(i) * d[i / 4 | 0][0] / 2 + x * .37, uv.getY(i) * d[i / 4 | 0][1] / 2 + z * .21); } // la piedra conserva su escala
+    const caja = (a, b, c, mat, x, y, z, padre, seg = [1, 1, 1]) => {
+      const g = new THREE.BoxGeometry(a, b, c, ...seg);
+      if (mat === mGranito) { const uv = g.attributes.uv, n = g.attributes.normal; for (let i = 0; i < uv.count; i++) { const [u, v] = n.getX(i) ? [c, b] : n.getY(i) ? [a, c] : [a, b]; uv.setXY(i, uv.getX(i) * u / 2 + x * .37, uv.getY(i) * v / 2 + z * .21); } } // la piedra conserva su escala
       return poner(g, mat, x, y, z, padre);
     };
     const mGranito = lamb('#ffffff', { map: tGranito }), mCal = lamb('#efece6'), mAcero = lamb('#7b8287'), mNegro = lamb('#1c1c1e');
@@ -106,11 +106,11 @@
         };
         let u = a;
         for (const [p, q, puerta] of huecos) {
-          tramo(u, p, 0, H); tramo(p, q, DINTEL, H); u = q; if (!puerta) { for (const t of [p + .02, q - .02]) caja(.04, DINTEL, G, mat, t, DINTEL / 2, fijo); caja(q - p, .04, G, mat, (p + q) / 2, DINTEL - .02, fijo); continue; }
+          tramo(u, p, 0, H); tramo(p, q, DINTEL, H); u = q; if (!puerta) continue;
           const d = G / 2, n = k === 'N' || k === 'O' ? 1 : -1, w = q - p;
-          const en = (l, y, t, alto, prof, mm) => eje === 'x' ? caja(l, alto, prof, mm, t, y, fijo) : caja(prof, alto, l, mm, fijo, y, t);
-          // marco de granito
-          en(.26, DINTEL / 2, p + .13, DINTEL, G + .12, mGranito); en(.26, DINTEL / 2, q - .13, DINTEL, G + .12, mGranito); en(w + .3, DINTEL + .02, puerta.c, .3, G + .14, mGranito);
+          // marco de granito: cada sala pone su mitad, que llega justo hasta el eje de la puerta, para que las dos no se encimen
+          const en = (l, y, t, alto, sale, seg) => { const f = G + sale, m = linea + n * f / 2, c = eje === 'x' ? caja(l, alto, f, mGranito, t, y, m, mundo, [seg, 6 / seg, 1]) : caja(f, alto, l, mGranito, m, y, t, mundo, [1, 6 / seg, seg]); c.geometry = partir(c.geometry.toNonIndexed(), (a, b, d) => (eje === 'x' ? d : a) * n > -.5); }; // sin la cara escondida donde se juntan
+          const pie = DINTEL - .13; en(.26, pie / 2, p + .13, pie, .06, 1); en(.26, pie / 2, q - .13, pie, .06, 1); en(w + .3, DINTEL + .02, puerta.c, .3, .07, 6);
           const otra = sala(puerta.a === s.id ? puerta.b : puerta.a), l = poner(new THREE.PlaneGeometry(2.3, .45), new THREE.MeshBasicMaterial({ map: letrero(otra, claro), transparent: true }), 0, DINTEL + .5, 0);
           if (eje === 'x') l.position.set(puerta.c, l.position.y, fijo + n * (d + .012)); else l.position.set(fijo + n * (d + .012), l.position.y, puerta.c);
           l.rotation.y = ROT[k]; l.userData.letrero = l.userData.nomirror = true;
@@ -213,7 +213,7 @@
       const c = new THREE.Group(); c.position.set(x, 0, z); caja(1.35, .12, 1.35, mAcero, 0, .1, 0, c); caja(1.35, .1, 1.35, mAcero, 0, 2.4, 0, c); poner(new THREE.BoxGeometry(1.1, .02, 1.1), mBrilla, 0, 2.34, 0, c); for (const k of [-1, 1]) poner(new THREE.BoxGeometry(.04, 2.2, 1.3), mVidrio, k * .65, 1.25, 0, c); caja(.02, 6, .02, mNegro, 0, 5.4, 0, c); c.userData.fase = fase + .01; mundo.add(c); obst.push({ x, z, a: .95, b: .95 });
     }
     caja(2.4, 1.05, .8, lamb('#c0141d'), -3.4, .525, 20.3); caja(2.5, .06, .95, mCal, -3.4, 1.08, 20.3); obst.push({ x: -3.4, z: 20.3, a: 1.25, b: .5 });
-    for (const x of [-3, -1, 1, 3]) caja(.08, 3, .1, mNegro, x, 1.5, 21.9); caja(6, .1, .1, mNegro, 0, 2.95, 21.9);
+    for (const x of [-2.96, -1, 1, 2.96]) caja(.08, 2.9, Math.abs(x) > 2 ? .22 : .1, mNegro, x, 1.45, 21.92); caja(6, .1, .22, mNegro, 0, 2.95, 21.92);
     { const c = poner(new THREE.PlaneGeometry(60, 40), new THREE.MeshBasicMaterial({ color: '#e2dbcc' }), 0, -.02, 42, esc); c.rotation.x = -Math.PI / 2; }
 
     // ---------- pinturas ----------
@@ -538,7 +538,7 @@
       const vivos = pick.filter(m => { let p = m; while (p.parent) p = p.parent; return p === esc; }); pick.length = 0; pick.push(...vivos); mundo.removeFromParent(); suelos.removeFromParent();
     };
     // la imagen de luz de cada zona llega aparte; mientras tanto la zona se ve con luz pareja
-    const alumbrar = async id => { const i = new Image(); i.src = `luz/${ligero ? 'm/' : ''}${id}.webp?v=5`; await i.decode(); const t = new THREE.Texture(i); t.colorSpace = THREE.SRGBColorSpace; t.channel = 1; t.anisotropy = 4; t.needsUpdate = true; ren.initTexture(t); for (const m of zonas[id].mats) m.lightMap = t; sucio = 3; };
+    const alumbrar = async id => { const i = new Image(); i.src = `luz/${ligero ? 'm/' : ''}${id}.webp?v=7`; await i.decode(); const t = new THREE.Texture(i); t.colorSpace = THREE.SRGBColorSpace; t.channel = 1; t.anisotropy = 4; t.needsUpdate = true; ren.initTexture(t); for (const m of zonas[id].mats) m.lightMap = t; sucio = 3; };
 
     // Solo se dibujan las zonas que se alcanzan a ver: desde la propia, a través de las puertas que caen dentro de la mirada.
     let reflejo = true; const rayo = new THREE.Vector3(), VANOS = PUERTAS.map(p => ({ a: ZONA(p.a), b: ZONA(p.b), p: [-1, 1].map(k => p.eje === 'x' ? [p.c + k * p.w / 2, p.linea] : [p.linea, p.c + k * p.w / 2]) })).filter(v => v.a !== v.b);
