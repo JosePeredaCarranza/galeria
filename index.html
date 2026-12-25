@@ -2,10 +2,12 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Obras del Reina Sofía en 3D</title>
 <meta name="claude:search" content="Galería virtual en 3D que se recorre a pie en primera persona, con obras reales de la colección del Museo Reina Sofía de Madrid colgadas a tamaño real: Juan Gris, María Blanchard, Barradas, Sert, Solana, Zuloaga, Casas, Delaunay y Kandinsky. Claustro, jardín y siete salas, fichas con datos oficiales y recorrido guiado. También: museo virtual, paseo virtual.">
 <meta name="description" content="Recorre a pie, en 3D, 65 obras reales de la colección del Museo Reina Sofía colgadas a su tamaño verdadero.">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#d2cbc1">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#19191b">
 <link rel="canonical" href="https://galeria.poqata.com/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c0141d'/%3E%3Cpath d='M9 25V15a7 7 0 0 1 14 0v10' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap">
@@ -14,21 +16,24 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#19191b;--ink:#f4f2ee;--soft:#b3afa8;--line:#f4f2ee2e;--acc:#e0323a;--on:#fff;--hov:#323234}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#19191b;--ink:#f4f2ee;--soft:#b3afa8;--line:#f4f2ee2e;--acc:#e0323a;--on:#fff;--hov:#323234}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+html,body{height:100%;height:100dvh;overscroll-behavior:none}
+:root{--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
 body{margin:0;overflow:hidden;background:#d9d5cd;color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif}
 button,input{font:inherit;color:inherit}
-button{min-height:44px;border:0;border-radius:6px;padding:0 16px;background:var(--bg);cursor:pointer;touch-action:manipulation}
-button.p{background:var(--acc);color:var(--on);font-weight:700}
+button{min-height:44px;border:0;border-radius:6px;padding:0 16px;background:var(--bg);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .12s ease-out,background .12s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.5;cursor:default}button.p{background:var(--acc);color:var(--on);font-weight:700}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#v{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#v:focus-visible{outline:2px solid #16161740;outline-offset:-2px}
+#v{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#v:focus-visible{outline:2px solid #16161740;outline-offset:-2px}
 #v.m{cursor:grabbing}#v.o{cursor:pointer}
-@media(hover:hover){button:hover{background:var(--hov)}button.p:hover{background:var(--ink);color:var(--bg)}}
+@media(hover:hover) and (pointer:fine){button:hover{background:var(--hov)}button.p:hover{background:var(--ink);color:var(--bg)}}
 h1,h2,h3,p{margin:0}
-#top{position:fixed;inset:16px 16px auto;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+#top{position:fixed;inset:calc(16px + var(--st)) calc(16px + var(--sr)) auto calc(16px + var(--sl));display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
 #top>*{pointer-events:auto}
 #sala{background:var(--bg);border-radius:6px;padding:9px 16px;font-weight:700}
 #panel,#ficha{position:fixed;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
-#panel{inset:0 0 0 auto;width:min(380px,100%);z-index:3;box-shadow:-10px 0 50px #0004}
+#panel{padding:var(--st) var(--sr) var(--sb) 0;inset:0 0 0 auto;width:min(380px,100%);z-index:3;box-shadow:-10px 0 50px #0004}
 [hidden]{display:none!important}
 #panel header{display:flex;justify-content:space-between;align-items:center;padding:16px 12px 8px 20px}
 #panel h2{font-size:26px;line-height:1.05}
@@ -41,62 +46,98 @@ h1,h2,h3,p{margin:0}
 #lista h3 button{font-weight:500;padding:0 10px;color:var(--acc);background:none}
 #lista .ob{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:start;background:none;padding:0 12px 0 40px}
 #lista .ob small{color:var(--soft);font-size:13px}#lista .ob{padding-block:7px;line-height:1.3}#lista .ob span small{display:block}
-#lista .ob:hover,#lista h3 button:hover{background:var(--hov)}
-#ficha{left:16px;bottom:84px;width:340px;max-height:calc(100% - 160px);border-radius:8px;overflow:auto;overscroll-behavior:contain;padding:20px}
+@media(hover:hover) and (pointer:fine){#lista .ob:hover,#lista h3 button:hover{background:var(--hov)}}
+#ficha{transition:opacity .24s ease-out,translate .24s ease-out,visibility .24s;left:calc(16px + var(--sl));bottom:calc(84px + var(--sb));width:340px;max-height:calc(100% - 160px);border-radius:8px;overflow:auto;overscroll-behavior:contain;padding:20px}
 #ficha>*+*{margin-top:12px}
 #fA{font-size:15px;font-weight:700;padding-right:36px}
 #ficha h2{font-size:29px;line-height:1.08;text-wrap:balance;margin-top:2px;padding-right:12px}
 #ficha #fO{margin-top:4px;color:var(--soft);font-style:italic}
-#fC{margin-bottom:0;font-size:14px;line-height:1.4;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;border-top:1px solid var(--line);padding-top:12px}
+#fC{margin-bottom:0;font-size:14px;line-height:1.4;display:grid;grid-template-columns:auto 1fr;gap:3px 14px}
 #fC dt{color:var(--soft)}#fC dd{margin:0}
 #ficha .enl{display:flex;flex-wrap:wrap;gap:0 16px;font-size:14px}#ficha a{color:inherit;display:inline-flex;align-items:center;min-height:32px}
-#cerca{width:100%}
+#cerca{width:100%}#ficha.aparte{opacity:0;translate:0 12px;visibility:hidden;transition-duration:.16s}
+#fX summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;border-top:1px solid var(--line);touch-action:manipulation}#fX summary::after{content:'+';margin-left:auto;font-size:20px}#fX[open] summary::after{content:'−'}#fX summary::-webkit-details-marker{display:none}
 #ficha .x{position:absolute;top:8px;right:8px;width:44px;padding:0;font-size:22px;margin:0;background:none}
-#pie{position:fixed;inset:auto 16px 16px;display:flex;justify-content:center;gap:8px;align-items:center;pointer-events:none}
+#pie{transition:opacity .3s,translate .3s;position:fixed;inset:auto calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl));display:flex;justify-content:center;gap:8px;align-items:center;pointer-events:none}
 #pie button{pointer-events:auto}
-#pista{position:fixed;left:50%;bottom:76px;translate:-50%;background:var(--ink);color:var(--bg);border-radius:6px;padding:8px 14px;font-size:15px;text-align:center;width:max-content;max-width:calc(100% - 32px);pointer-events:none}
+#pista{position:fixed;left:50%;bottom:calc(76px + var(--sb));translate:-50%;background:var(--ink);color:var(--bg);border-radius:6px;padding:8px 14px;font-size:15px;text-align:center;width:max-content;max-width:calc(100% - 32px);pointer-events:none}
 #rotulo{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:4px;padding:4px 10px;font-size:14px;translate:-50% -150%;white-space:nowrap}
-#ini{position:fixed;left:0;bottom:0;padding:32px clamp(20px,5vw,64px) 40px;background:var(--bg);width:min(520px,100%);display:grid;gap:14px;border-radius:0 12px 0 0;z-index:2}
+#ini{position:fixed;left:0;bottom:0;padding:32px clamp(20px,5vw,64px) 40px;background:var(--bg);width:min(520px,100%);display:grid;gap:14px;border-radius:0 12px 0 0;z-index:2;animation:sube .7s .5s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes sube{from{opacity:0;translate:0 24px}}
 #ini h1{font-size:clamp(38px,7vw,52px);line-height:1.0;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
 #ini div{display:flex;flex-wrap:wrap;gap:8px}
 #ini div button:not(.p){box-shadow:inset 0 0 0 1px var(--soft)}
 #ini small{font-size:14px;color:var(--soft)}
-dialog{border:0;padding:0;background:#141415;color:#f4f2ee;width:96vw;height:96dvh;max-width:none;max-height:none;border-radius:8px;overflow:hidden}
-dialog[open]{display:flex;flex-direction:column}
+#dlg{border:0;padding:0;background:#141415;color:#f4f2ee;width:96vw;height:96dvh;max-width:none;max-height:none;border-radius:8px;overflow:hidden}
+#dlg[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:#0c0c0de6}
 #dC{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;touch-action:none;cursor:grab}
 #dC:active{cursor:grabbing}
 #dC img{max-width:100%;max-height:100%;min-height:0;display:block;user-select:none;-webkit-user-drag:none}
 #dC:has(img){grid-template:100%/100%}
-dialog form{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px}
-dialog strong{flex:1;font-weight:500;line-height:1.25}
-dialog button{background:#f4f2ee;color:#161617}#zMenos,#zMas{width:44px;padding:0;font-size:22px}
-dialog button:disabled{opacity:.4;cursor:default}
+#dlg form{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px}
+#dlg strong{flex:1;font-weight:500;line-height:1.25}
+#dlg button{background:#f4f2ee;color:#161617}#zMenos,#zMas{width:44px;padding:0;font-size:22px}
+#dlg button:disabled{opacity:.4;cursor:default}
+#velo{position:fixed;inset:0;background:#15110d;opacity:0;pointer-events:none;transition:opacity .3s}#velo.v{opacity:1}
+#cartel{position:fixed;left:0;right:0;top:24%;text-align:center;font-size:clamp(34px,6vw,64px);font-weight:800;line-height:1.05;letter-spacing:-.02em;color:#fff;text-shadow:0 1px 3px #0009,0 2px 28px #000a;opacity:0;pointer-events:none;padding:0 20px;text-wrap:balance}
+#cartel small{display:block;font-size:.4em;font-weight:500;letter-spacing:0;margin-bottom:4px}
+#cartel.v{animation:cartel 2.6s ease-out}
+@keyframes cartel{0%{opacity:0;translate:0 8px}14%,72%{opacity:1;translate:0}100%{opacity:0}}
+#izq{display:flex;flex-direction:column;align-items:flex-start;gap:8px}#der{display:flex;gap:8px;flex:none}#son{flex:none}#abrir{white-space:nowrap}
+body:not(.dentro) #son{display:none}
+#son{width:44px;padding:0;display:grid;place-items:center}#son svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#son[aria-pressed=true] .no,#son:not([aria-pressed=true]) .si{display:none}
+#izq{position:relative}#pieza{position:absolute;top:calc(100% + 8px);left:0;width:min(290px,calc(100vw - 20px));background:var(--bg);border-radius:6px;padding:10px 12px 10px 16px;font-size:14px;line-height:1.35;max-width:290px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+#pieza small{grid-column:1/-1;color:var(--soft);font-size:12.5px}#pieza a{color:inherit}#pieza button{background:var(--hov);padding:0 14px}
+#palanca{position:fixed;left:calc(20px + var(--sl));bottom:calc(84px + var(--sb));width:112px;height:112px;border-radius:50%;background:#1616172e;border:2px solid #ffffffa6;touch-action:none;display:none;place-items:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#palanca i{width:46px;height:46px;border-radius:50%;background:#ffffffe0;box-shadow:0 2px 10px #0005;pointer-events:none}
+@media(pointer:coarse){.dentro #palanca{display:grid}body:has(#ficha:not([hidden]):not(.aparte)) #palanca{display:none}}
+body.reposo:not(:has(#pie :focus-visible)) #pie{opacity:0;translate:0 12px}body.reposo:not(:has(#pie :focus-visible)) #pie button{pointer-events:none}
+#lista{flex:1}#pMas2{padding:10px 20px 14px;border-top:1px solid var(--line)}#pMas2 button{width:100%;background:none}#pMas{display:grid;gap:8px;padding:0 20px 14px}#pMas button{background:var(--hov);width:100%}
+#cred{border:0;padding:28px clamp(20px,5vw,44px);background:var(--bg);color:var(--ink);width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border-radius:10px;overflow:auto;overscroll-behavior:contain}
+#cred>*+*{margin-top:14px}#cred h2{font-size:32px;line-height:1.05;letter-spacing:-.02em}#cred h3{font-size:18px;margin-top:22px}#cred h3+p{margin-top:4px}#cred a{color:inherit}#cred ul{padding-left:18px;font-size:14px;columns:2;column-gap:28px}#cred li{break-inside:avoid;margin-bottom:5px}
+#cred{padding-bottom:0}#cred button{position:sticky;bottom:0;width:100%;min-height:60px;border-radius:0;border-top:1px solid var(--line);font-weight:700}
+::backdrop{background:#0c0c0dcc}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}#cartel.v{animation:none}}
+.corto{display:none}
 @media(max-width:640px){
-#ficha{left:8px;right:8px;width:auto;bottom:72px;max-height:38%;padding:16px}#ficha>*+*{margin-top:9px}#ficha h2{font-size:23px}#dT{font-size:14px}
-#pie{inset:auto 8px 12px}#pie button{padding:0 12px}#pista{bottom:70px}#top{inset:10px 10px auto}
-#ini{border-radius:0;padding:22px 20px 26px;gap:10px}}
+#ficha{left:calc(8px + var(--sl));right:calc(8px + var(--sr));width:auto;bottom:calc(72px + var(--sb));max-height:42%;max-height:42dvh;padding:16px}#ficha>*+*{margin-top:9px}#ficha h2{font-size:23px}#dT{font-size:14px}
+#pie{inset:auto calc(8px + var(--sr)) calc(12px + var(--sb)) calc(8px + var(--sl))}#pie button{min-height:48px;padding:0 16px}#guia{flex:1;max-width:260px}#ant,#sig{width:52px;padding:0!important;font-size:24px}.largo{display:none}.corto{display:inline}#pista{bottom:calc(210px + var(--sb))}#top{inset:calc(10px + var(--st)) calc(10px + var(--sr)) auto calc(10px + var(--sl))}
+#ini{border-radius:14px 14px 0 0;padding:22px 20px calc(22px + var(--sb));gap:11px}#ini div button{flex:1 1 auto;min-height:48px}#cred ul{columns:1}#pieza{max-width:min(290px,calc(100vw - 20px))}}
+@media(max-height:480px) and (orientation:landscape){
+#ini{width:min(560px,100%);padding:14px 24px calc(14px + var(--sb)) calc(24px + var(--sl));gap:8px}#ini h1{font-size:30px}#ini p{font-size:15px;line-height:1.4}#ini small{font-size:12.5px}
+#ficha{width:300px;right:auto;left:calc(12px + var(--sl));top:calc(62px + var(--st));bottom:calc(12px + var(--sb));max-height:none;padding:14px 16px}#ficha h2{font-size:21px}#ficha>*+*{margin-top:8px}
+#pie{left:auto;inset:auto calc(12px + var(--sr)) calc(12px + var(--sb)) auto}#top{inset:calc(10px + var(--st)) calc(12px + var(--sr)) auto calc(12px + var(--sl))}#pista{bottom:calc(132px + var(--sb))}
+#palanca{bottom:calc(16px + var(--sb));width:104px;height:104px}#cartel{top:18%}#dlg{height:98dvh;width:98vw}
+.largo{display:none}.corto{display:inline}#ant,#sig{width:52px;padding:0;font-size:24px}body:has(#ficha:not([hidden]):not(.aparte)) #abrir{display:none}
+#panel{overflow:auto}#lista{overflow:visible;flex:none}#pMas{grid-template-columns:1fr}#panel header{position:sticky;top:0;background:var(--bg);z-index:1}}
 </style>
 </head>
 <body>
 <canvas id="v" tabindex="0" aria-label="Galería en 3D. Muévete con las flechas o con W, A, S, D. La lista de obras también permite llegar a cada una."></canvas>
-<div id="top"><div id="sala" role="status">Vestíbulo</div><button id="abrir" aria-expanded="false" aria-controls="panel">Salas y obras</button></div>
+<div id="cartel" aria-hidden="true"></div>
+<div id="palanca" aria-hidden="true"><i></i></div>
+<div id="top"><div id="izq"><div id="sala" role="status">Vestíbulo</div><div id="pieza" hidden><span id="pTexto">Violonchelo grabado en las salas del museo</span><button id="bPieza">Escuchar</button><small><a href="https://radio.museoreinasofia.es/en/node/1990" target="_blank" rel="noopener">Edu Comelles y Sara Galán</a>, Radio del Reina Sofía, CC BY-NC-SA 4.0</small></div></div><div id="der"><button id="son" aria-label="Sonido" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="si" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="no" d="m16 9.5 5 5m0-5-5 5"/></svg></button><button id="abrir" aria-expanded="false" aria-controls="panel">Salas y obras</button></div></div>
+<audio id="cello" preload="none" src="https://recursos.museoreinasofia.es/2024-11/2RRS_Procesos_Situacion_Sonora_1de3_0.mp3"></audio>
 <div id="rotulo" hidden></div>
 <div id="pista" hidden></div>
-<section id="ficha" aria-live="polite" hidden><button class="x" id="cerrarF" aria-label="Cerrar ficha">×</button><p id="fA"></p><h2 id="fT"></h2><p id="fO"></p><p id="fD"></p><button class="p" id="cerca">Ver de cerca</button><dl id="fC"></dl><p class="enl"><a id="fM" target="_blank" rel="noopener">Ficha en el museo</a><a id="fF" target="_blank" rel="noopener">Imagen en Commons</a></p></section>
-<nav id="pie" aria-label="Recorrido" hidden><button id="ant">Anterior</button><button id="guia" class="p">Recorrido guiado</button><button id="sig">Siguiente</button></nav>
-<aside id="panel" aria-label="Salas y obras" hidden><header><h2>Salas y obras</h2><button id="cerrarP">Cerrar</button></header><label for="busca">Buscar una obra<input id="busca" type="search" autocomplete="off"></label><div id="lista"></div></aside>
-<section id="ini"><h1>Obras del Reina Sofía en 3D</h1><p>Recorre a pie un claustro con jardín y siete salas. Las 65 obras son reales, de la colección del museo, y están colgadas a su tamaño verdadero.</p><div><button class="p" id="entrar">Entrar</button><button id="entrarG">Recorrido guiado</button></div><small>Proyecto independiente, sin relación oficial con el museo. El edificio es una recreación. <span id="carga">Preparando las salas…</span></small></section>
+<section id="ficha" aria-live="polite" hidden><button class="x" id="cerrarF" aria-label="Cerrar ficha">×</button><p id="fA"></p><h2 id="fT"></h2><p id="fO"></p><p id="fD"></p><button class="p" id="cerca">Ver de cerca</button><details id="fX"><summary>Datos de la obra</summary><dl id="fC"></dl><p class="enl"><a id="fM" target="_blank" rel="noopener">Ficha en el museo</a><a id="fF" target="_blank" rel="noopener">Imagen en Commons</a></p></details></section>
+<nav id="pie" aria-label="Recorrido" hidden><button id="ant" aria-label="Obra anterior"><span class="largo">Anterior</span><span class="corto" aria-hidden="true">‹</span></button><button id="guia">Recorrido de 12 obras</button><button id="sig" aria-label="Obra siguiente"><span class="largo">Siguiente</span><span class="corto" aria-hidden="true">›</span></button></nav>
+<aside id="panel" aria-label="Salas y obras" hidden><header><h2>Salas y obras</h2><button id="cerrarP">Cerrar</button></header><div id="pMas"><button id="rEsencial">Recorrido de 12 obras, unos 6 minutos</button><button id="rCompleto">Recorrido completo, 65 obras</button></div><label for="busca">Buscar una obra<input id="busca" type="search" autocomplete="off"></label><div id="lista"></div><div id="pMas2"><button id="bCred">Créditos y fuentes</button></div></aside>
+<section id="ini"><h1>Obras del Reina Sofía en 3D</h1><p>Recorre a pie un claustro con jardín y siete salas. Las 65 obras son reales, de la colección del museo, y están colgadas a su tamaño verdadero.</p><div><button class="p" id="entrar" disabled>Entrar con sonido</button><button id="entrarS" disabled>Entrar en silencio</button></div><small>Proyecto independiente, sin relación oficial con el museo. El edificio y su sonido son una recreación. <span id="carga">Preparando las salas…</span></small></section>
 <dialog id="dlg" closedby="any" aria-labelledby="dT"><div id="dC"></div><form method="dialog"><strong id="dT"></strong><button type="button" id="zMenos" aria-label="Alejar">−</button><button type="button" id="zMas" aria-label="Acercar">+</button><button>Cerrar</button></form></dialog>
+<div id="velo"></div>
+<dialog id="cred" closedby="any" aria-labelledby="cT"><p id="cFin" hidden>Aquí termina el recorrido. Gracias por la visita.</p><h2 id="cT">Créditos y fuentes</h2>
+<h3>Obras</h3><p>65 obras reales de la colección del <a href="https://www.museoreinasofia.es/" target="_blank" rel="noopener">Museo Nacional Centro de Arte Reina Sofía</a>. Los datos vienen de sus fichas oficiales; los comentarios y textos de sala están escritos para esta galería.</p>
+<h3>Edificio y sonido</h3><p>El edificio es una recreación inspirada en el museo. Los pasos, el agua y el eco también son una recreación, generada por computadora: no están grabados en el museo.</p>
+<h3>Pieza para violonchelo</h3><p><a href="https://radio.museoreinasofia.es/en/node/1990" target="_blank" rel="noopener">«Situación sonora. Deriva aural (1/3)»</a>, con «I’m Playing in this Room», de Edu Comelles y Sara Galán, grabada en distintas salas del edificio Sabatini. Radio del Museo Reina Sofía, licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Se escucha desde el servidor del museo, sin cambios.</p>
+<h3>Imágenes</h3><p>Reproducciones de Wikimedia Commons, marcadas allí como de dominio público.</p><ul id="cLista"></ul>
+<p>Proyecto independiente, sin relación oficial con el museo.</p><button id="cCerrar">Cerrar</button></dialog>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="fotos-siglo.js"></script>
-<script src="fotos-gris.js"></script>
-<script src="fotos-blanchard.js"></script>
-<script src="fotos-barradas.js"></script>
-<script src="fotos-sert.js"></script>
-<script src="fotos-solana.js"></script>
-<script src="fotos-color.js"></script>
-<script src="obras.js"></script>
-<script src="galeria.js"></script>
+<script src="fotos.js?v=2"></script>
+<script src="obras.js?v=2"></script>
+<script src="sonido.js?v=2"></script>
+<script src="galeria.js?v=2"></script>
 </body>
 </html>
