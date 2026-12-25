@@ -41,7 +41,7 @@
     catch { return fallo('Este navegador no puede mostrar gráficos 3D. Prueba con otro o activa la aceleración por hardware.'); }
     const esc = new THREE.Scene(); esc.background = new THREE.Color('#cfe6f2');
     const cam = new THREE.PerspectiveCamera(60, 1, .06, 240); cam.rotation.order = 'YXZ';
-    const LUZ = fetch('luz/luz.bin?v=4').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+    const LUZ = fetch('luz/luz.bin?v=5').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
     const mundo = new THREE.Group(), suelos = new THREE.Group(); esc.add(mundo, suelos);
     const cabinas = [], pick = []; let flujo = () => { };
 
@@ -113,7 +113,7 @@
           en(.26, DINTEL / 2, p + .13, DINTEL, G + .12, mGranito); en(.26, DINTEL / 2, q - .13, DINTEL, G + .12, mGranito); en(w + .3, DINTEL + .02, puerta.c, .3, G + .14, mGranito);
           const otra = sala(puerta.a === s.id ? puerta.b : puerta.a), l = poner(new THREE.PlaneGeometry(2.3, .45), new THREE.MeshBasicMaterial({ map: letrero(otra, claro), transparent: true }), 0, DINTEL + .5, 0);
           if (eje === 'x') l.position.set(puerta.c, l.position.y, fijo + n * (d + .012)); else l.position.set(fijo + n * (d + .012), l.position.y, puerta.c);
-          l.rotation.y = ROT[k];
+          l.rotation.y = ROT[k]; l.userData.letrero = l.userData.nomirror = true;
         }
         tramo(u, b, 0, H);
       }
@@ -491,7 +491,7 @@
     const SOL = new THREE.Vector3(.3, 1.6, .9).normalize(), luzHoja = (x, y, z, nx, ny, nz) => .42 + .2 * ny + .75 * Math.max(0, nx * SOL.x + ny * SOL.y + nz * SOL.z) * Math.max(0, Math.min(1, (y - (z - .2) * 1.7) / 2 + .5));
     const fundir = luz => {
       esc.updateMatrixWorld(true); const duros = new Set(pick), caja3 = new THREE.Box3(), c3 = new THREE.Vector3(), piezas = [], v = new THREE.Vector3(), nm = new THREE.Matrix3(); let leido = 0;
-      for (const id of ZONAS) { zonas[id] = { g: new THREE.Group(), cedulas: new THREE.Group(), sombras: [], cartas: [], lotes: new Map() }; zonas[id].cedulas.userData.nomirror = true; zonas[id].g.add(zonas[id].cedulas); esc.add(zonas[id].g); }
+      for (const id of ZONAS) { zonas[id] = { g: new THREE.Group(), cedulas: new THREE.Group(), sombras: [], vidrios: [], cartas: [], lotes: new Map() }; zonas[id].cedulas.userData.nomirror = true; zonas[id].g.add(zonas[id].cedulas); esc.add(zonas[id].g); }
       const zonaDe = m => { caja3.setFromObject(m).getCenter(c3); return ZONA((SALAS.find(({ r }) => c3.x >= r[0] && c3.x <= r[2] && c3.z >= r[1] && c3.z <= r[3]) || SALAS[0]).id); };
       const ver = m => { if (m.userData.fase) { m.traverse(q => { if (q.isMesh && q.material.vertexColors) q.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(q.geometry.attributes.position.count * 3).fill(.72), 3)); }); piezas.push(m); return; } if (m.isMesh) piezas.push(m); m.children.forEach(ver); };
       ver(mundo); ver(suelos);
@@ -500,6 +500,7 @@
         if (m.userData.carta) z.cartas.push({ m, c: m.userData.carta });
         else if (m.userData.cartela) z.cedulas.attach(m);
         else if (m.material === mSombra) z.sombras.push(m);
+        else if (m.material === mVidrio) z.vidrios.push(m);
         else if (m.userData.fase || m.userData.obra || m.userData.nomirror || m.material.transparent) z.g.attach(m);
         else { const t = m.material, k = t.vertexColors && !t.map && t.side === THREE.FrontSide ? 'liso' : t.uuid; (z.lotes.get(k) || z.lotes.set(k, []).get(k)).push(m); }
       }
@@ -527,22 +528,24 @@
           if (!taller) g.deleteAttribute('normal'); if (!mat.map) g.deleteAttribute('uv'); const u = poner(g, mat, 0, 0, 0, z.g); if (ms.some(m => duros.has(m))) pick.push(u); ms.forEach(m => m.removeFromParent());
         }
         if (z.sombras.length) { poner(unir(z.sombras), mSombra, 0, 0, 0, z.g).userData.nomirror = true; z.sombras.forEach(m => m.removeFromParent()); }
+        if (z.vidrios.length) { poner(unir(z.vidrios), mVidrio, 0, 0, 0, z.g); z.vidrios.forEach(m => m.removeFromParent()); }
         // reflejo del piso: una copia invertida de la zona bajo un piso apenas traslúcido
         z.e = z.g.clone(); z.e.scale.y = -1; const quitar = []; z.e.traverse(m => { if (m.userData.nomirror || m.userData.suelo) quitar.push(m); }); quitar.forEach(m => m.removeFromParent()); esc.add(z.e);
+        z.sueltos = [...z.g.children, ...z.cedulas.children, ...z.e.children].filter(m => m.userData.obra || m.userData.letrero);
       }
       if (luz && luz.length !== leido * 3) console.warn('La luz calculada no corresponde a esta geometría', luz.length / 3, leido);
       const vivos = pick.filter(m => { let p = m; while (p.parent) p = p.parent; return p === esc; }); pick.length = 0; pick.push(...vivos); mundo.removeFromParent(); suelos.removeFromParent();
     };
     // la imagen de luz de cada zona llega aparte; mientras tanto la zona se ve con luz pareja
-    const alumbrar = async id => { const i = new Image(); i.src = `luz/${ligero ? 'm/' : ''}${id}.webp?v=4`; await i.decode(); const t = new THREE.Texture(i); t.colorSpace = THREE.SRGBColorSpace; t.channel = 1; t.anisotropy = 4; t.needsUpdate = true; ren.initTexture(t); for (const m of zonas[id].mats) m.lightMap = t; sucio = 3; };
+    const alumbrar = async id => { const i = new Image(); i.src = `luz/${ligero ? 'm/' : ''}${id}.webp?v=5`; await i.decode(); const t = new THREE.Texture(i); t.colorSpace = THREE.SRGBColorSpace; t.channel = 1; t.anisotropy = 4; t.needsUpdate = true; ren.initTexture(t); for (const m of zonas[id].mats) m.lightMap = t; sucio = 3; };
 
     // Solo se dibujan las zonas que se alcanzan a ver: desde la propia, a través de las puertas que caen dentro de la mirada.
     let reflejo = true; const rayo = new THREE.Vector3(), VANOS = PUERTAS.map(p => ({ a: ZONA(p.a), b: ZONA(p.b), p: [-1, 1].map(k => p.eje === 'x' ? [p.c + k * p.w / 2, p.linea] : [p.linea, p.c + k * p.w / 2]) })).filter(v => v.a !== v.b);
     const mostrar = () => {
       cam.updateMatrixWorld(); let lo = 9, hi = -9; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { rayo.set(a, b, .5).unproject(cam).sub(cam.position).normalize(); const g = angulo(hacia(rayo.x, rayo.z) - yaw); lo = Math.min(lo, g); hi = Math.max(hi, g); if (Math.abs(rayo.y) > .93) { lo = -9; hi = 9; break; } }
       if (hi - lo > 3) { lo = -9; hi = 9; } lo -= .02; hi += .02;
-      const vistas = new Set(), cerca = new Set([ZONA(salaAct || 'vestibulo')]), abrir = (id, lo, hi, pasos) => {
-        vistas.add(id); for (const v of VANOS) {
+      const vistas = new Map(), cerca = new Set([ZONA(salaAct || 'vestibulo')]), abrir = (id, lo, hi, pasos) => {
+        (vistas.get(id) || vistas.set(id, []).get(id)).push([lo, hi]); for (const v of VANOS) {
           const otra = v.a === id ? v.b : v.b === id ? v.a : null; if (!otra || pasos.includes(otra)) continue; const [[ax, az], [bx, bz]] = v.p, l2 = (bx - ax) ** 2 + (bz - az) ** 2, t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / l2));
           const lejos = Math.hypot(ax + (bx - ax) * t - x, az + (bz - az) * t - z); if (lejos < 7) cerca.add(otra); // de lejos las cédulas no se alcanzan a ver
           if (lejos < .8) { abrir(otra, lo, hi, [...pasos, otra]); continue; }
@@ -551,6 +554,8 @@
         }
       };
       const aqui = ZONA(salaAct || 'vestibulo'); abrir(aqui, lo, hi, [aqui]); for (const id of ZONAS) { const v = vistas.has(id); zonas[id].g.visible = v; zonas[id].e.visible = v && reflejo; zonas[id].cedulas.visible = cerca.has(id); }
+      // los cuadros y letreros sueltos se dibujan solo si caen dentro de lo que deja ver la puerta
+      for (const [id, tramos] of vistas) for (const m of zonas[id].sueltos) { const dx = m.position.x - x, dz = m.position.z - z, d = Math.hypot(dx, dz), a = angulo(hacia(dx, dz) - yaw), r = Math.atan2(m.userData.obra ? m.userData.obra.w / 2 + .3 : 1.2, Math.max(.1, d - 1)); m.visible = d < 6 || tramos.some(([lo, hi]) => a + r > lo && a - r < hi); }
     };
 
     // cuelga las obras por grupos para que la página responda mientras se prepara
