@@ -4,7 +4,7 @@ Galería virtual en primera persona con 65 obras reales de la colección del Mus
 
 Dirección: https://galeria.poqata.com
 
-Proyecto independiente, sin relación oficial con el museo. El edificio es una recreación.
+El edificio es una recreación.
 
 ## Archivos
 

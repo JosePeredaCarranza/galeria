@@ -125,7 +125,7 @@ body.reposo:not(:has(#pie :focus-visible)) #pie{opacity:0;translate:0 12px}body.
 <section id="ficha" aria-live="polite" hidden><button class="x" id="cerrarF" aria-label="Cerrar ficha">×</button><p id="fA"></p><h2 id="fT"></h2><p id="fO"></p><p id="fD"></p><button class="p" id="cerca">Ver de cerca</button><details id="fX"><summary>Datos de la obra</summary><dl id="fC"></dl><p class="enl"><a id="fM" target="_blank" rel="noopener">Ficha en el museo</a><a id="fF" target="_blank" rel="noopener">Imagen en Commons</a></p></details></section>
 <nav id="pie" aria-label="Recorrido" hidden><button id="ant" aria-label="Obra anterior"><span class="largo">Anterior</span><span class="corto" aria-hidden="true">‹</span></button><button id="guia">Recorrido de 12 obras</button><button id="sig" aria-label="Obra siguiente"><span class="largo">Siguiente</span><span class="corto" aria-hidden="true">›</span></button></nav>
 <aside id="panel" aria-label="Salas y obras" hidden><header><h2>Salas y obras</h2><button id="cerrarP">Cerrar</button></header><div id="pMas"><button id="rEsencial">Recorrido de 12 obras, unos 6 minutos</button><button id="rCompleto">Recorrido completo, 65 obras</button></div><label for="busca">Buscar una obra<input id="busca" type="search" autocomplete="off"></label><div id="lista"></div><div id="pMas2"><button id="bCred">Créditos y fuentes</button></div></aside>
-<section id="ini"><h1>Obras del Reina Sofía en 3D</h1><p>Recorre a pie un claustro con jardín y siete salas. Las 65 obras son reales, de la colección del museo, y están colgadas a su tamaño verdadero.</p><div><button class="p" id="entrar" disabled>Entrar con sonido</button><button id="entrarS" disabled>Entrar en silencio</button></div><small>Proyecto independiente, sin relación oficial con el museo. El edificio y su sonido son una recreación. <span id="carga">Preparando las salas…</span></small></section>
+<section id="ini"><h1>Obras del Reina Sofía en 3D</h1><p>Recorre a pie un claustro con jardín y siete salas. Las 65 obras son reales, de la colección del museo, y están colgadas a su tamaño verdadero.</p><div><button class="p" id="entrar" disabled>Entrar con sonido</button><button id="entrarS" disabled>Entrar en silencio</button></div><small><span id="carga">Preparando las salas…</span></small></section>
 <dialog id="dlg" closedby="any" aria-labelledby="dT"><div id="dC"></div><form method="dialog"><strong id="dT"></strong><button type="button" id="zMenos" aria-label="Alejar">−</button><button type="button" id="zMas" aria-label="Acercar">+</button><button>Cerrar</button></form></dialog>
 <div id="velo"></div>
 <dialog id="cred" closedby="any" aria-labelledby="cT"><p id="cFin" hidden>Aquí termina el recorrido. Gracias por la visita.</p><h2 id="cT">Créditos y fuentes</h2>
@@ -133,11 +133,11 @@ body.reposo:not(:has(#pie :focus-visible)) #pie{opacity:0;translate:0 12px}body.
 <h3>Edificio y sonido</h3><p>El edificio es una recreación inspirada en el museo. Los pasos, el agua y el eco también son una recreación, generada por computadora: no están grabados en el museo.</p>
 <h3>Pieza para violonchelo</h3><p><a href="https://radio.museoreinasofia.es/en/node/1990" target="_blank" rel="noopener">«Situación sonora. Deriva aural (1/3)»</a>, con «I’m Playing in this Room», de Edu Comelles y Sara Galán, grabada en distintas salas del edificio Sabatini. Radio del Museo Reina Sofía, licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Se escucha desde el servidor del museo: suena en bucle el pasaje que va del minuto 2:50 al 4:45, sin otros cambios.</p>
 <h3>Imágenes</h3><p>Reproducciones de Wikimedia Commons, marcadas allí como de dominio público.</p><ul id="cLista"></ul>
-<p>Proyecto independiente, sin relación oficial con el museo.</p><button id="cCerrar">Cerrar</button></dialog>
+<button id="cCerrar">Cerrar</button></dialog>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="fotos.js?v=5"></script>
-<script src="obras.js?v=5"></script>
-<script src="sonido.js?v=5"></script>
-<script src="galeria.js?v=5"></script>
+<script src="fotos.js?v=6"></script>
+<script src="obras.js?v=6"></script>
+<script src="sonido.js?v=6"></script>
+<script src="galeria.js?v=6"></script>
 </body>
 </html>

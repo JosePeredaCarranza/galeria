@@ -309,7 +309,8 @@
     const zona = fija => { if ($('ficha').hidden || (!fija && aparte())) return [0, 0, W, H]; const b = $('ficha').getBoundingClientRect(); return movil() ? [0, 60, W, b.top - 60] : H <= 480 ? [b.right, 8, W - b.right - 56, H - 76] : [b.right, 8, W - b.right, H - 84]; };
     const puntoDeVista = o => {
       const [, , zw, zh] = zona(true), t = Math.tan(fov() * Math.PI / 360);
-      let d = Math.min(12.4, Math.max(o.h * 1.32 / (2 * t * zh / H), (o.w + .55) * 1.08 / (2 * t * zw / H), .8));
+      const chica = movil() || H <= 480, [alto, ancho, min] = chica ? [o.h * 1.6, (o.w + .17) / .55, 1.3] : [o.h * 1.32, (o.w + .55) * 1.08, .8]; // en teléfono el cuadro ocupa cerca de la mitad del ancho y conserva pared alrededor
+      let d = Math.min(12.4, Math.max(alto / (2 * t * zh / H), ancho / (2 * t * zw / H), min));
       // si una banca o un muro estorba, prueba más cerca
       while (d > .65 && !libre(o.x + o.nx * d, o.z + o.nz * d)) d -= .05;
       return [o.x + o.nx * d, o.z + o.nz * d, hacia(-o.nx, -o.nz), 0];
